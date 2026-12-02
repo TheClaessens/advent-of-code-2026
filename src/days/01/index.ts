@@ -1,61 +1,32 @@
 import { assert, lines } from "../../utils/index.ts";
 
-type ContainerID = number;
-type Count = number;
-type ContainerMap = Map<ContainerID, Count>;
-type ContainerEntry = [ContainerID, Count];
+const deriveArrayFromInput = (rows: Array<string>, desc?: boolean) => {
+  const map = new Map<string, number>()
+  rows.forEach((row) => {
+    assert(row);
+    let count = map.get(row);
+    map.set(row, count ? count + 1 : 1)
+  })
 
-/**
- * Transform a list of strings into a map of ids with their occurrences
- * @param input .txt file with `\n` as separator.
- * @returns the amount of times a ID occurs
- */
-const createMap = (input: string): ContainerMap => {
-  const rows = lines(input);
-  const countPerContainerId: ContainerMap = new Map<number, number>();
+  return Array.from(map).toSorted((a, b) => desc ? b[1] - a[1] : a[1] - b[1])
+}
 
-  for (const _row of rows) {
-    const row = parseInt(_row);
-    const count = countPerContainerId.get(row) ?? 0;
-    countPerContainerId.set(row, count + 1);
+const deriveDigitsAndMultiply = (sorted: Array<[string, number]>) => {
+  const digits = [];
+  for (let x = 0; x < 3; x++) {
+    digits.push(parseInt(sorted[x]?.[0] ?? '1'))
   }
-
-  return countPerContainerId;
-};
-
-const calculateResult = (...containers: Array<ContainerEntry>) =>
-  containers.at(0)![0] * containers.at(1)![0] * containers.at(2)![0];
+  return digits.reduce((result, digit) => result *= digit, 1);
+}
 
 export function part1(input: string) {
-  const countPerContainerId = createMap(input);
-
-  const orderedByCountDesc = Array.from(countPerContainerId).sort(
-    (containerA, containerB) => containerB[1] - containerA[1],
-  );
-
-  const first = orderedByCountDesc.at(0);
-  const second = orderedByCountDesc.at(1);
-  const third = orderedByCountDesc.at(2);
-  assert(first);
-  assert(second);
-  assert(third);
-
-  return calculateResult(first, second, third);
+  const rows = lines(input);
+  
+  return deriveDigitsAndMultiply(deriveArrayFromInput(rows, true))
 }
 
 export function part2(input: string) {
-  const countPerContainerId = createMap(input);
+  const rows = lines(input);
 
-  const orderedByCountAsc = Array.from(countPerContainerId).sort(
-    (containerA, containerB) => containerA[1] - containerB[1],
-  );
-
-  const first = orderedByCountAsc.at(0);
-  const second = orderedByCountAsc.at(1);
-  const third = orderedByCountAsc.at(2);
-  assert(first);
-  assert(second);
-  assert(third);
-
-  return calculateResult(first, second, third);
+  return deriveDigitsAndMultiply(deriveArrayFromInput(rows, false))
 }
