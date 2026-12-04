@@ -35,5 +35,5 @@ const findBestInstruction = (program: string[], index: number) => {
 
 export function part2(input: string) {
   const program = input.split('');
-  
+  // i give up
 }
