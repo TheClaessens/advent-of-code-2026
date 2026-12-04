@@ -6,11 +6,10 @@ const example = readFileSync(new URL("./example.txt", import.meta.url), "utf8").
 
 describe("day 02", () => {
   it("part 1 example", () => {
-    console.log({example})
     expect(part1(example)).toBe(16);
   });
 
   it.todo("part 2 example", () => {
-    expect(part2(example)).toBe(32);
+    expect(part2('vrvbvg')).toBe(32);
   });
 });
