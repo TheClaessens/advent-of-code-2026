@@ -13,12 +13,11 @@ interface Position {
 type Grid = Array<Array<Position>>
 
 const findTreesAlongXAxis = ({coords, grid}: { coords: Coords, grid: Grid}) => {
-  // find along the X axis
-  // starting at the current Y axis
-  // only to the right of the current X axis
+  // Find each cell that is a tree
+  // on the same row
+  // that comes further along the X axis
 
-  const foundX = grid[coords.y]?.filter(cell => cell.tree && cell.coords.x > coords.x)
-  return foundX
+  return grid[coords.y]?.filter(cell => cell.tree && cell.coords.x > coords.x)
 }
 
 export function part1(input: string) {
@@ -63,13 +62,8 @@ export function part1(input: string) {
           }
         })
       }
-      // for each tree along the X axis, we can find the matching Y axis based on its distance
-      // theoretically, if we run this for every cell, finding all matches across the X axis
-      // We find all the squares
     })
   })
-
-  console.log('---------------------------------------')
 
   return number;
 }
