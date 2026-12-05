@@ -1,69 +1,58 @@
 import { lines } from "../../utils/index.ts";
+import { Cell, Coords, Grid } from "./grid.ts";
 
-interface Coords {
-  x: number;
-  y: number;
-}
+const convertToGrid = (rows: string[]): Grid => {
+  const cells: Array<Cell> = rows.flatMap((row, y) =>
+    row.split("").flatMap((char, x) => ({
+      isTree: char === "#",
+      coords: {
+        x,
+        y,
+      },
+    })),
+  );
+  return new Grid(cells);
+};
 
-interface Position {
-  tree: boolean;
-  coords: Coords;
-}
-
-type Grid = Array<Array<Position>>
-
-const findTreesAlongXAxis = ({coords, grid}: { coords: Coords, grid: Grid}) => {
-  // Find each cell that is a tree
-  // on the same row
-  // that comes further along the X axis
-
-  return grid[coords.y]?.filter(cell => cell.tree && cell.coords.x > coords.x)
-}
+const findTargetTrees = (grid: Grid, origin: Coords) => {
+  return grid
+    .getRow(origin.y)
+    .filter((cell) => cell.isTree && cell.coords.x > origin.x);
+};
 
 export function part1(input: string) {
   const rows = lines(input);
 
   // convert the rows to a 'grid'
-  const grid: Grid = rows
-    .map((row, y) => row.split('')
-      .map((char, x) => ({
-        tree: char === '#',
-        coords: {
-          x, y
-        }
-      }))
-    );
+  const grid: Grid = convertToGrid(rows);
 
   let number = 0;
 
-  // loop through each row of the grid
-  grid.forEach((row, y) => {
-    // for each tree in a row, find other trees along the X axis
-    row.forEach((cell, x) => {
-      if (!cell.tree) return;
-      const foundTrees = findTreesAlongXAxis({coords: {x, y}, grid})
-      if (foundTrees && foundTrees.length > 0) {
-        // for each tree along the X axis, find matching trees in the same column
-        // at an equal distance between the current cell and the tree along the X axis
-        foundTrees.forEach(tree => {
-          const distance = tree.coords.x - cell.coords.x
-          const targetY = cell.coords.y + distance;
+  for (let row = 0; row < grid.rowCount; row++) {
+    grid.getRow(row).forEach((cell) => {
+      if (!cell.isTree) return;
 
+      const foundTrees = findTargetTrees(grid, { x: cell.coords.x, y: row });
 
+      if (foundTrees.length === 0) return;
 
-          const found1 = grid[targetY]?.filter(_cell => _cell.tree).find(_cell => _cell.coords.x === cell.coords.x)
-          const found2 = grid[targetY]?.filter(_cell => _cell.tree).find(_cell => _cell.coords.x === tree.coords.x)
+      foundTrees.forEach((tree) => {
+        const { distanceX, distanceY } = grid.calculateDistanceBetweenCells(
+          cell,
+          tree,
+        );
 
-          // If both the current cell and the tree along the X axis have found their
-          // pair in the same column at an equal distance
-          // we can infer that they form a square
-          if (found1 && found2) {
-            number += 1;
-          }
-        })
-      }
-    })
-  })
+        const targetY = cell.coords.y + distanceX;
+
+        const found1 = grid.getCell({ x: cell.coords.x, y: targetY });
+        const found2 = grid.getCell({ x: tree.coords.x, y: targetY });
+
+        if (found1?.isTree && found2?.isTree) {
+          number += 1;
+        }
+      });
+    });
+  }
 
   return number;
 }
