@@ -8,12 +8,12 @@ export type Cell = {
   coords: Coords;
 };
 export class Grid {
-  private cells: Array<Cell>;
+  public cells: Array<Cell>;
   public rowCount;
   public colCount;
 
-  constructor(cells: Array<Cell>) {
-    this.cells = cells;
+  constructor(_cells: Array<Cell>) {
+    this.cells = _cells;
 
     const boundaries = this.calculateBoundaries();
     this.rowCount = boundaries.maxY + 1;
